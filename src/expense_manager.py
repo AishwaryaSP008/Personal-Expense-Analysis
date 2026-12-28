@@ -1,3 +1,4 @@
+from expense_analysis import expense_analysis
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
@@ -276,6 +277,8 @@ def search_expense():
 
 
 # Main menu
+
+# Main menu
 def main():
 
     while True:
@@ -286,7 +289,8 @@ def main():
         print("3. Update Expense")
         print("4. Delete Expense")
         print("5. Search Expense")
-        print("6. Exit")
+        print("6. Expense Analysis")
+        print("7. Exit")
 
         choice = input("\nEnter your choice: ")
 
@@ -306,11 +310,19 @@ def main():
             search_expense()
 
         elif choice == "6":
+            expense_analysis()
+
+        elif choice == "7":
             print("Thank you for using the Expense Analysis System!")
             break
 
         else:
-            print("Invalid choice. Please select 1, 2, 3, 4, 5, or 6.")
+            print("Invalid choice. Please select 1, 2, 3, 4, 5, 6, or 7.")
+
+
+# Run the application
+if __name__ == "__main__":
+    main()
 
 
 # Run the application
