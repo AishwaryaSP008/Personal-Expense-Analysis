@@ -5,30 +5,35 @@ from datetime import datetime, date
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "expenses.csv"
 
 
-def get_budget_data():
+def get_expense_data():
     if not DATA_FILE.exists():
-        print("No expenses file found.")
         return None
 
     df = pd.read_csv(DATA_FILE)
 
+    # Add budget columns if they don't exist
     if "daily_budget" not in df.columns:
         df["daily_budget"] = 0.0
 
     if "monthly_budget" not in df.columns:
         df["monthly_budget"] = 0.0
 
+    if df.empty:
+        return df
+
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
+
     return df
 
 
 def save_budget(budget_type, amount):
-    df = get_budget_data()
+    df = get_expense_data()
 
     if df is None:
+        print("Expenses file not found.")
         return
 
-    # Store the budget in the first row.
-    # Do not change the existing expense records.
     if df.empty:
         print("Add at least one expense before setting a budget.")
         return
@@ -38,7 +43,7 @@ def save_budget(budget_type, amount):
 
     df.to_csv(DATA_FILE, index=False)
 
-    print(f"{budget_type.replace('_', ' ').title()} saved successfully!")
+    print("Budget saved successfully!")
 
 
 def set_daily_budget():
@@ -69,24 +74,12 @@ def set_monthly_budget():
         print("Enter a valid amount.")
 
 
-def get_expense_data():
-    df = pd.read_csv(DATA_FILE)
-
-    if df.empty:
-        return df
-
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
-    df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
-
-    return df.dropna(subset=["date", "amount"])
-
-
 def daily_budget_analysis():
     print("\n----- DAILY BUDGET ANALYSIS -----")
 
     df = get_expense_data()
 
-    if df.empty:
+    if df is None or df.empty:
         print("No expenses recorded.")
         return
 
@@ -106,6 +99,7 @@ def daily_budget_analysis():
     print(f"\nDaily Budget: Rs. {daily_budget:.2f}")
     print(f"Today's Spending: Rs. {spending:.2f}")
     print(f"Remaining Budget: Rs. {remaining:.2f}")
+    print(f"Budget Used: {(spending / daily_budget) * 100:.2f}%")
 
     if remaining < 0:
         print("WARNING: Daily budget exceeded!")
@@ -120,7 +114,7 @@ def monthly_budget_analysis():
 
     df = get_expense_data()
 
-    if df.empty:
+    if df is None or df.empty:
         print("No expenses recorded.")
         return
 
@@ -139,9 +133,11 @@ def monthly_budget_analysis():
     spending = month_expenses["amount"].sum()
     remaining = monthly_budget - spending
 
-    print(f"\nMonthly Budget: Rs. {monthly_budget:.2f}")
+    print(f"\nMonth: {current_month}")
+    print(f"Monthly Budget: Rs. {monthly_budget:.2f}")
     print(f"Monthly Spending: Rs. {spending:.2f}")
     print(f"Remaining Budget: Rs. {remaining:.2f}")
+    print(f"Budget Used: {(spending / monthly_budget) * 100:.2f}%")
 
     if remaining < 0:
         print("WARNING: Monthly budget exceeded!")
