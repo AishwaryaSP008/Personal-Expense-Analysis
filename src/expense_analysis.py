@@ -39,6 +39,49 @@ def expense_analysis():
     print(f"Highest Expense: Rs. {highest_expense:.2f}")
     print(f"Lowest Expense: Rs. {lowest_expense:.2f}")
 
+    # Category-wise expense analysis
+    print("\n----- CATEGORY-WISE EXPENSE ANALYSIS -----")
+
+    category_expenses = df.groupby("category")["amount"].sum()
+    category_expenses = category_expenses.sort_values(ascending=False)
+
+    category_percentage = (category_expenses / total_expenses) * 100
+
+    category_summary = pd.DataFrame({
+        "Total Amount": category_expenses,
+        "Percentage": category_percentage
+    })
+
+    print(category_summary.to_string(
+        formatters={
+            "Total Amount": lambda x: f"Rs. {x:.2f}",
+            "Percentage": lambda x: f"{x:.2f}%"
+        }
+    ))
+
+    # Monthly expense analysis
+    print("\n----- MONTHLY EXPENSE ANALYSIS -----")
+
+    df["date"] = pd.to_datetime(df["date"])
+
+    monthly_expenses = df.groupby(
+        df["date"].dt.to_period("M")
+    )["amount"].sum()
+
+    monthly_expenses = monthly_expenses.sort_index()
+
+    print("\nMonthly Spending:")
+    print(monthly_expenses.to_string())
+
+    highest_month = monthly_expenses.idxmax()
+    lowest_month = monthly_expenses.idxmin()
+
+    print(f"\nHighest Spending Month: {highest_month}")
+    print(f"Highest Monthly Amount: Rs. {monthly_expenses.max():.2f}")
+
+    print(f"\nLowest Spending Month: {lowest_month}")
+    print(f"Lowest Monthly Amount: Rs. {monthly_expenses.min():.2f}")
+
 
 # Run the function
 if __name__ == "__main__":
