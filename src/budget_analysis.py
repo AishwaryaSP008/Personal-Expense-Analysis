@@ -11,7 +11,6 @@ def get_expense_data():
 
     df = pd.read_csv(DATA_FILE)
 
-    # Add budget columns if they don't exist
     if "daily_budget" not in df.columns:
         df["daily_budget"] = 0.0
 
@@ -30,26 +29,20 @@ def get_expense_data():
 def save_budget(budget_type, amount):
     df = get_expense_data()
 
-    if df is None:
-        print("Expenses file not found.")
-        return
-
-    if df.empty:
-        print("Add at least one expense before setting a budget.")
+    if df is None or df.empty:
+        print("Please add at least one expense before setting a budget.")
         return
 
     df[budget_type] = 0.0
     df.loc[0, budget_type] = amount
 
     df.to_csv(DATA_FILE, index=False)
-
     print("Budget saved successfully!")
 
 
 def set_daily_budget():
     try:
         amount = float(input("Enter daily budget: Rs. "))
-
         if amount <= 0:
             print("Budget must be greater than zero.")
             return
@@ -63,7 +56,6 @@ def set_daily_budget():
 def set_monthly_budget():
     try:
         amount = float(input("Enter monthly budget: Rs. "))
-
         if amount <= 0:
             print("Budget must be greater than zero.")
             return
@@ -90,23 +82,16 @@ def daily_budget_analysis():
         return
 
     today = date.today()
-
     today_expenses = df[df["date"].dt.date == today]
     spending = today_expenses["amount"].sum()
 
     remaining = daily_budget - spending
 
-    print(f"\nDaily Budget: Rs. {daily_budget:.2f}")
+    print(f"\nDate: {today}")
+    print(f"Daily Budget: Rs. {daily_budget:.2f}")
     print(f"Today's Spending: Rs. {spending:.2f}")
     print(f"Remaining Budget: Rs. {remaining:.2f}")
     print(f"Budget Used: {(spending / daily_budget) * 100:.2f}%")
-
-    if remaining < 0:
-        print("WARNING: Daily budget exceeded!")
-    elif spending >= daily_budget * 0.8:
-        print("WARNING: You have used 80% of your daily budget!")
-    else:
-        print("You are within your daily budget.")
 
 
 def monthly_budget_analysis():
@@ -139,13 +124,6 @@ def monthly_budget_analysis():
     print(f"Remaining Budget: Rs. {remaining:.2f}")
     print(f"Budget Used: {(spending / monthly_budget) * 100:.2f}%")
 
-    if remaining < 0:
-        print("WARNING: Monthly budget exceeded!")
-    elif spending >= monthly_budget * 0.8:
-        print("WARNING: You have used 80% of your monthly budget!")
-    else:
-        print("You are within your monthly budget.")
-
 
 def budget_menu():
     while True:
@@ -156,20 +134,26 @@ def budget_menu():
         print("4. Monthly Budget Analysis")
         print("5. Back to Main Menu")
 
-        choice = input("Enter your choice: ")
+        choice = input("\nEnter your choice: ").strip()
 
         if choice == "1":
             set_daily_budget()
+
         elif choice == "2":
             set_monthly_budget()
+
         elif choice == "3":
             daily_budget_analysis()
+
         elif choice == "4":
             monthly_budget_analysis()
+
         elif choice == "5":
+            print("Returning to main menu...")
             break
+
         else:
-            print("Invalid choice.")
+            print("Invalid choice. Please try again.")
 
 
 if __name__ == "__main__":
