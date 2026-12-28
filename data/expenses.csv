@@ -1,2 +1,4 @@
 expense_id,date,category,description,amount,payment_method
 1,2026-12-28,Food,coffe,20.0,upi
+2,2026-12-28,travel,for metro,140.0,upi
+3,2026-12-28,food,eat idli ,20.0,upi
