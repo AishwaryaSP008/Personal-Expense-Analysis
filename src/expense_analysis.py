@@ -1,4 +1,4 @@
-
+```python
 import pandas as pd
 from pathlib import Path
 
@@ -22,6 +22,9 @@ def expense_analysis():
     if df.empty:
         print("No expenses recorded yet.")
         return
+
+    # Convert date column into datetime format
+    df["date"] = pd.to_datetime(df["date"])
 
     # Calculate expense statistics
     total_expenses = df["amount"].sum()
@@ -67,11 +70,8 @@ def expense_analysis():
 
     print(payment_expenses.to_string())
 
-
     # Monthly expense analysis
     print("\n----- MONTHLY EXPENSE ANALYSIS -----")
-
-    df["date"] = pd.to_datetime(df["date"])
 
     monthly_expenses = df.groupby(
         df["date"].dt.to_period("M")
@@ -90,6 +90,65 @@ def expense_analysis():
 
     print(f"\nLowest Spending Month: {lowest_month}")
     print(f"Lowest Monthly Amount: Rs. {monthly_expenses.min():.2f}")
+
+    # Highest individual expense details
+    print("\n----- HIGHEST INDIVIDUAL EXPENSE -----")
+
+    highest_row = df.loc[df["amount"].idxmax()]
+
+    print(f"Date: {highest_row['date'].date()}")
+    print(f"Category: {highest_row['category']}")
+    print(f"Description: {highest_row['description']}")
+    print(f"Amount: Rs. {highest_row['amount']:.2f}")
+
+    # Lowest individual expense details
+    print("\n----- LOWEST INDIVIDUAL EXPENSE -----")
+
+    lowest_row = df.loc[df["amount"].idxmin()]
+
+    print(f"Date: {lowest_row['date'].date()}")
+    print(f"Category: {lowest_row['category']}")
+    print(f"Description: {lowest_row['description']}")
+    print(f"Amount: Rs. {lowest_row['amount']:.2f}")
+
+    # Daily expense analysis
+    print("\n----- DAILY EXPENSE ANALYSIS -----")
+
+    daily_expenses = df.groupby(
+        df["date"].dt.date
+    )["amount"].sum()
+
+    print(daily_expenses.to_string())
+
+    # Monthly expense comparison
+    print("\n----- MONTHLY EXPENSE COMPARISON -----")
+
+    monthly_comparison = monthly_expenses.diff()
+
+    comparison_df = pd.DataFrame({
+        "Monthly Amount": monthly_expenses,
+        "Difference from Previous Month": monthly_comparison
+    })
+
+    print(comparison_df.to_string())
+
+    # Most frequently used payment method
+    print("\n----- MOST USED PAYMENT METHOD -----")
+
+    most_used_payment = df["payment_method"].value_counts().idxmax()
+    payment_count = df["payment_method"].value_counts().max()
+
+    print(f"Payment Method: {most_used_payment}")
+    print(f"Number of Transactions: {payment_count}")
+
+    # Most frequently spent category
+    print("\n----- MOST FREQUENTLY SPENT CATEGORY -----")
+
+    most_used_category = df["category"].value_counts().idxmax()
+    category_count = df["category"].value_counts().max()
+
+    print(f"Category: {most_used_category}")
+    print(f"Number of Transactions: {category_count}")
 
 
 # Run the function
