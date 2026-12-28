@@ -347,5 +347,23 @@ def budget_dashboard():
         st.info("No expenses recorded yet.")
 
 
+# ---------------- BUDGET MENU ----------------
+
+def budget_menu():
+    import subprocess
+    import sys
+
+    print("\n===== BUDGET MANAGEMENT =====")
+    print("Opening Budget Dashboard...")
+
+    subprocess.run([
+        sys.executable,
+        "-m",
+        "streamlit",
+        "run",
+        str(Path(__file__).resolve())
+    ])
+
+
 if __name__ == "__main__":
     budget_dashboard()
